@@ -1,0 +1,24 @@
+services:
+  workbench:
+    build: .
+    image: personal-workbench:latest
+    container_name: personal-workbench
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=Asia/Shanghai
+      # 必填：未在 .env 设置 ADMIN_PASSWORD 时 compose 直接报错，杜绝默认密码上线
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?请先在 .env 中设置 ADMIN_PASSWORD}
+      # 部署在可信反向代理（nginx/Caddy/Cloudflare Tunnel）之后才设为 1；直连暴露保持 0
+      - TRUST_PROXY=${TRUST_PROXY:-0}
+      - DB_PATH=/data/workbench.db
+    volumes:
+      - ./data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

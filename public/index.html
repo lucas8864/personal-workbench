@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d7cff'/%3E%3Cstop offset='1' stop-color='%2338d6ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M20 34l9 9 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#070b16; --panel:rgba(20,28,48,.72); --panel2:rgba(28,38,64,.55);
+    --line:rgba(120,150,255,.18); --text:#e8edf7; --muted:#93a2c4;
+    --accent:#6d7cff; --accent2:#38d6ff; --warn:#ffb454; --ok:#3ddc97; --bad:#ff6b81;
+  }
+  html[data-theme="light"]{
+    --bg:#eef1f8; --panel:rgba(255,255,255,.88); --panel2:rgba(255,255,255,.65);
+    --line:rgba(60,80,160,.18); --text:#17203a; --muted:#5b6a8c;
+  }
+  html[data-theme="light"] body::before{background:
+    radial-gradient(700px 400px at 15% -5%,rgba(109,124,255,.16),transparent 60%),
+    radial-gradient(600px 380px at 90% 0%,rgba(56,214,255,.12),transparent 60%),
+    linear-gradient(rgba(60,80,160,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(60,80,160,.05) 1px,transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;background:
+    radial-gradient(700px 400px at 15% -5%,rgba(109,124,255,.28),transparent 60%),
+    radial-gradient(600px 380px at 90% 0%,rgba(56,214,255,.18),transparent 60%),
+    linear-gradient(rgba(120,150,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,150,255,.05) 1px,transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;pointer-events:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px;position:relative}
+  h1{font-size:30px;margin:0;letter-spacing:.5px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin-top:6px;font-size:13px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  .topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    border-radius:9px;padding:7px 13px;font-size:13px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;font-weight:600}
+  button.danger:hover{border-color:var(--bad);color:var(--bad)}
+  button.small{padding:3px 9px;font-size:12px;border-radius:7px}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+  .stat .num{font-size:26px;font-weight:700}
+  .stat .lbl{color:var(--muted);font-size:12px;margin-top:2px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .charts .wide{grid-column:1/-1}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(8px)}
+  .card h3{margin:0 0 12px;font-size:14px;color:var(--muted);font-weight:600}
+  .donut-wrap{display:flex;align-items:center;gap:16px}
+  .legend div{margin:6px 0;font-size:13px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 28px;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+  .theme-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0}
+  html[data-theme="light"] .icon-moon{display:none}
+  html[data-theme="dark"] .icon-sun{display:none}
+  .bar-track{height:10px;background:rgba(120,150,255,.14);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
+  .toolbar{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin:16px 0;overflow-x:auto;padding-bottom:2px}
+  .toolbar .pill{flex-shrink:0}
+  .toolbar input[type=search]{min-width:110px}
+  .pill{border-radius:999px}
+  .pill.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none}
+  input[type=search],input[type=text],input[type=password],input[type=date],textarea,select{
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 11px;font-size:14px}
+  .group-title{font-size:16px;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+  .task{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:10px;backdrop-filter:blur(8px)}
+  .task-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .task-title{font-size:16px;font-weight:700}
+  .task-count{color:var(--muted);font-size:12px;font-weight:400;margin-left:10px;white-space:nowrap}
+  .cat-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border:1px solid;border-radius:999px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+  .week-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .week-head h3{margin:0;font-size:15px}
+  .week-head h3 .range{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}
+  .week-head .done-count{color:var(--ok);font-size:12px;font-weight:600;border:1px solid rgba(61,220,151,.4);background:rgba(61,220,151,.1);border-radius:999px;padding:3px 10px}
+  .week-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .week-col{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+  .week-col h4{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .week-col h4 .n{color:var(--muted);font-weight:600;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:18px}
+  .week-item{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .week-item:last-child{border-bottom:none}
+  .week-item .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .week-item .when{flex-shrink:0;font-size:12px;color:var(--muted)}
+  .week-item .when.bad{color:var(--bad)}
+  .week-item .when.warn{color:var(--warn)}
+  .week-empty{color:var(--muted);font-size:12px;padding:4px 0}
+  .week-foot{color:var(--muted);font-size:12px;margin-top:12px}
+  .week-done{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .week-done h4{margin:0 0 8px;font-size:13px;font-weight:600}
+  .week-done-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  .week-done-grid .week-item{min-width:0}
+  @media (max-width:760px){
+    .week-done-grid{grid-template-columns:1fr}
+    .week-done-grid .week-item .when{display:none}
+  }
+  .toolbar select{flex-shrink:0}
+  .task-status{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
+  .task-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .badge.overdue{background:rgba(255,107,129,.18);color:var(--bad);border:1px solid rgba(255,107,129,.4)}
+  .badge.soon{background:rgba(255,180,84,.16);color:var(--warn);border:1px solid rgba(255,180,84,.4)}
+  .badge.due{background:rgba(120,150,255,.14);color:var(--muted);border:1px solid var(--line)}
+  .badge.done-date{background:rgba(74,222,128,.12);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
+  .todos{margin:11px 0 4px;padding:0;list-style:none}
+  .todos li{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:14px}
+  .todos li.done span{text-decoration:line-through;color:var(--muted)}
+  .todos .sp{flex:1}
+  .add-todo{display:flex;gap:7px;margin-top:9px}
+  .add-todo input[type=text]{flex:1;min-width:0}
+  .add-todo input[type=date]{flex-shrink:0;width:132px;padding:6px 8px;font-size:12px}
+  .modal-bg{position:fixed;inset:0;background:rgba(4,8,20,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(460px,94vw);backdrop-filter:blur(12px);max-height:88vh;overflow:auto;position:relative}
+  .modal-x{position:absolute;top:12px;right:12px;width:34px;height:34px;padding:0;border-radius:10px;font-size:16px;line-height:1}
+  .modal h3{margin:0 0 14px}
+  .modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  .modal input,.modal textarea,.modal select{width:100%}
+  .modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .modal .sec{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}
+  .set-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  .set-tabs button{padding:6px 12px;font-size:13px;border-radius:999px}
+  .set-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #settingsModal .sec[data-stab]{border-top:none;margin-top:6px;padding-top:0}
+  .modal .sec h4{margin:10px 0 4px;font-size:14px}
+  .backup-item{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:5px 0;color:var(--muted)}
+  .backup-item > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .backup-item > span:last-child{flex-shrink:0;display:flex;gap:6px}
+  .backup-item button{white-space:nowrap}
+  .group-row{display:flex;gap:7px;align-items:center;margin-top:8px}
+  .group-row input[type=text]{flex:1;width:auto}
+  .group-row input[type=color]{width:40px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;flex-shrink:0}
+  .login-box{max-width:360px;margin:16vh auto 0}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+  .hidden{display:none}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--panel);
+    border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:10px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:99;backdrop-filter:blur(10px);max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:var(--bad);color:var(--bad)}
+  @media (max-width:760px){
+    .wrap{padding:18px 12px 50px}
+    .summary{grid-template-columns:repeat(4,1fr);gap:7px}
+    .stat{padding:9px 10px}
+    .stat .num{font-size:19px}
+    .stat .lbl{font-size:11px}
+    .charts{grid-template-columns:1fr}
+    .week-grid{grid-template-columns:1fr;gap:10px}
+    .bar-row{grid-template-columns:104px 1fr 24px}
+    .bar-row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .topbar{flex-direction:column;align-items:stretch;gap:10px;position:relative}
+    .topbar > div:first-child{padding-right:48px}
+    h1{font-size:24px}
+    .topbar-right{flex-direction:column;align-items:stretch;gap:8px}
+    .topbar-right .theme-btn{position:absolute;top:0;right:0}
+    .topbar-actions{display:flex;gap:8px}
+    .topbar-actions button{flex:1;padding:8px 6px;font-size:13px}
+    .toolbar{flex-wrap:wrap;overflow:visible}
+    .toolbar input[type=search]{flex:1 1 100%;order:9;min-width:0}
+    .task{padding:13px 14px}
+    .task-head{flex-direction:column;gap:7px}
+    .task-title{font-size:15px}
+    .task-actions{justify-content:flex-end}
+    .task-actions button{padding:4px 10px}
+    .group-row{gap:6px}
+    .group-row input[type=text]{min-width:0}
+    .group-row input[type=color]{width:34px}
+    .group-row button{flex-shrink:0;white-space:nowrap;padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 登录 -->
+  <div id="loginView" class="login-box hidden">
+    <div class="card">
+      <h1 style="font-size:22px"><span class="site-name">个人工作台</span></h1>
+      <p class="sub">输入用户名和密码登录</p>
+      <input type="text" id="uname" placeholder="用户名" value="admin" style="width:100%;margin-top:12px">
+      <input type="password" id="pwd" placeholder="密码" style="width:100%;margin-top:8px">
+      <div id="captchaRow" style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <input type="text" id="captchaInput" placeholder="验证码" maxlength="4" autocomplete="off" style="flex:1;width:auto">
+        <div id="captchaImg" title="点击刷新验证码" style="cursor:pointer;flex-shrink:0;line-height:0"></div>
+      </div>
+      <div class="err" id="loginErr"></div>
+      <button class="primary" id="loginBtn" style="width:100%;margin-top:6px">登录</button>
+    </div>
+  </div>
+
+  <!-- 工作台 -->
+  <div id="boardView" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1><span class="site-name">个人工作台</span></h1>
+        <div class="sub" id="updatedAt"></div>
+      </div>
+      <div class="topbar-right">
+        <button id="themeToggle" class="theme-btn" title="切换深色/浅色" aria-label="切换主题">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="topbar-actions">
+          <button class="primary" id="newTaskBtn">+ 新建任务</button>
+          <button id="settingsBtn">设置</button>
+          <button id="logoutBtn">退出</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="charts">
+      <div class="card">
+        <h3>任务分布</h3>
+        <div class="donut-wrap">
+          <svg id="donut" width="120" height="120" viewBox="0 0 120 120"></svg>
+          <div class="legend" id="donutLegend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>分类分布</h3>
+        <div class="donut-wrap">
+          <svg id="catDonut" width="120" height="120" viewBox="0 0 120 120"></svg>
+          <div class="legend" id="catLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="weekPanel" style="margin-bottom:12px"></div>
+
+    <div class="card">
+      <h3>各任务待办数</h3>
+      <div id="bars"></div>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <input type="search" id="search" placeholder="搜索任务…" style="flex:1;min-width:110px">
+    </div>
+
+    <div id="groups"></div>
+  </div>
+</div>
+
+<!-- 任务编辑弹窗 -->
+<div class="modal-bg" id="taskModal">
+  <div class="modal">
+    <h3 id="taskModalTitle">新建任务</h3>
+    <label>任务名称</label>
+    <input type="text" id="fTitle">
+    <label>状态（一句话）</label>
+    <textarea id="fStatus" rows="2"></textarea>
+    <label>分组</label>
+    <select id="fGroup"></select>
+    <label>分类</label>
+    <select id="fCategory"></select>
+    <label>截止日期（可选）</label>
+    <input type="date" id="fDue">
+    <div id="fOwnerWrap">
+      <label>负责人</label>
+      <select id="fOwner"></select>
+    </div>
+    <div class="err" id="taskErr"></div>
+    <div class="row">
+      <button id="taskCancel">取消</button>
+      <button class="primary" id="taskSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 待办编辑弹窗 -->
+<div class="modal-bg" id="todoModal">
+  <div class="modal">
+    <h3>修改待办</h3>
+    <input type="text" id="todoText">
+    <label>截止日期（可选）</label>
+    <input type="date" id="todoDue">
+    <div id="todoDoneWrap" style="display:none">
+      <label>完成日期（勾选当天自动记录，可手动修正）</label>
+      <input type="date" id="todoDoneDate">
+    </div>
+    <div class="row">
+      <button id="todoCancel">取消</button>
+      <button class="primary" id="todoSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用确认弹窗 -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">确认</h3>
+    <p id="confirmText" style="color:var(--muted);font-size:14px;line-height:1.6"></p>
+    <div class="row">
+      <button id="confirmCancel">取消</button>
+      <button class="primary" id="confirmOk" style="background:linear-gradient(90deg,#ff6b81,#ff8f6b)">删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置弹窗 -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <button class="modal-x" id="settingsCloseTop" title="关闭">✕</button>
+    <h3>设置</h3>
+    <div class="set-tabs" id="setTabs">
+      <button data-stab="appearance" class="on admin-tab">外观</button>
+      <button data-stab="colors" class="admin-tab">任务颜色</button>
+      <button data-stab="password">修改密码</button>
+      <button data-stab="groups" class="admin-tab">分组</button>
+      <button data-stab="cats" class="admin-tab">分类</button>
+      <button data-stab="data" class="admin-tab">数据</button>
+      <button data-stab="users" class="admin-tab">用户</button>
+      <button data-stab="integration" class="admin-tab">集成</button>
+      <button data-stab="audit" class="admin-tab">日志</button>
+    </div>
+    <div class="sec admin-sec" data-stab="appearance">
+      <h4>外观</h4>
+      <label>工作台名称</label>
+      <input type="text" id="siteNameInput" maxlength="30" placeholder="个人工作台">
+      <label>主题</label>
+      <select id="themeSelect">
+        <option value="dark">深色（Dark）</option>
+        <option value="light">浅色（Light）</option>
+      </select>
+      <div class="row"><button class="primary" id="appearanceSave">保存外观</button></div>
+    </div>
+    <div class="sec admin-sec" data-stab="colors">
+      <h4>任务颜色</h4>
+      <div id="taskColorRows"></div>
+      <p style="color:var(--muted);font-size:12px;margin:8px 0 0">每个任务一个颜色：任务卡片左框与「各任务待办数」横条同色。未单独设置的任务按顺序自动配色。</p>
+    </div>
+    <div class="sec" data-stab="password">
+      <h4>修改密码</h4>
+      <label>原密码</label>
+      <input type="password" id="oldPwd">
+      <label>新密码（至少 8 位）</label>
+      <input type="password" id="newPwd">
+      <div class="row"><button class="primary" id="pwdSave">修改密码</button></div>
+    </div>
+    <div class="sec admin-sec" data-stab="groups">
+      <h4>分组管理</h4>
+      <div id="groupRows"></div>
+      <div style="display:flex;gap:7px;margin-top:12px">
+        <input type="text" id="newGroupLabel" placeholder="新分组名" style="flex:1;width:auto">
+        <button class="primary" id="groupAdd">新增分组</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:8px 0 0">删除分组时，该组任务自动移到第一个分组；至少保留一个分组。</p>
+    </div>
+    <div class="sec admin-sec" data-stab="cats">
+      <h4>分类管理</h4>
+      <div id="catRows"></div>
+      <div style="display:flex;gap:7px;margin-top:12px">
+        <input type="text" id="newCatLabel" placeholder="新分类名" style="flex:1;width:auto">
+        <button class="primary" id="catAdd">新增分类</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:8px 0 0">删除分类时，该分类的任务变为未分类。</p>
+    </div>
+    <div class="sec admin-sec" data-stab="data">
+      <h4>数据</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button id="backupNow">立即备份</button>
+        <button id="exportCsv">导出 CSV</button>
+        <button id="exportJson">导出 JSON</button>
+        <button id="importJsonBtn">导入 JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+      <div id="backupList" style="margin-top:10px"></div>
+    </div>
+    <div class="sec admin-sec" data-stab="users">
+      <h4>用户管理</h4>
+      <div id="userRows"></div>
+      <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap">
+        <input type="text" id="newUsername" placeholder="用户名" style="flex:1;width:auto;min-width:90px">
+        <input type="password" id="newUserPwd" placeholder="初始密码" style="flex:1;width:auto;min-width:90px">
+        <select id="newUserRole" style="width:auto">
+          <option value="user">普通用户</option>
+          <option value="manager">管理</option>
+          <option value="super">超级管理员</option>
+        </select>
+        <button class="primary" id="userAdd">新增用户</button>
+      </div>
+    </div>
+    <div class="sec admin-sec" data-stab="integration">
+      <h4>提醒与集成</h4>
+      <label>到期提醒 Webhook（企业微信/钉钉机器人地址）</label>
+      <input type="text" id="webhookUrl" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button id="webhookSave">保存地址</button>
+        <button id="remindTest">发送测试</button>
+        <button id="remindCheck">立即检查并提醒</button>
+      </div>
+      <label>API Token（供外部系统调用接口，重新生成后旧的失效）</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <button id="apiTokenGen">生成新 Token</button>
+        <span id="apiTokenState" style="color:var(--muted);font-size:12px;align-self:center"></span>
+      </div>
+      <div id="apiTokenOut" style="font-size:12px;word-break:break-all;margin-top:6px;color:var(--accent2)"></div>
+    </div>
+    <div class="sec admin-sec" data-stab="audit">
+      <h4>审计日志</h4>
+      <div style="display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap">
+        <input type="search" id="auditQuery" placeholder="搜索用户/动作/内容，或日期如 2026-11-27…" style="flex:1;min-width:120px;width:auto">
+        <select id="auditLimit" style="width:auto">
+          <option value="50" selected>最近 50 条</option>
+          <option value="100">最近 100 条</option>
+          <option value="200">最近 200 条</option>
+          <option value="500">最近 500 条</option>
+        </select>
+        <button class="primary" id="auditSearch">查询</button>
+      </div>
+      <div id="auditList" style="max-height:240px;overflow:auto;font-size:12px;color:var(--muted)"></div>
+    </div>
+    <div style="color:var(--muted);font-size:12px;margin-top:14px" id="versionLine"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const PALETTE = ['#ffb454', '#3ddc97', '#ff6b81', '#6d7cff', '#38d6ff', '#c792ff', '#ffd93d', '#4ecdc4'];
+let groups = [];
+let categories = [];
+let tasks = [];
+let filter = 'all';
+let catFilter = 'all';
+let me = { username: '', role: 'user', version: '' };
+const ROLE_LABELS = { super: '超级管理员', manager: '管理', user: '普通用户' };
+function roleLabel(r) { return ROLE_LABELS[r] || r || ''; }
+let assignableUsers = [];
+// 登录前先用本地缓存的外观，避免闪烁；无缓存时默认浅色
+try {
+  const t = localStorage.getItem('wb_theme');
+  document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  const n = localStorage.getItem('wb_name');
+  if (n) { me.siteName = n; document.title = n; }
+} catch (e) { document.documentElement.dataset.theme = 'light'; }
+let editingTaskId = null;
+let editingTodoId = null;
+let confirmCallback = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let toastTimer = null;
+function toast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 2600);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (r.status === 401 && !path.includes('/api/login')) { showLogin(); throw new Error('登录已失效，请重新登录'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || '请求失败');
+  return data;
+}
+
+function showLogin() {
+  $('loginView').classList.remove('hidden');
+  $('boardView').classList.add('hidden');
+  loadCaptcha();
+}
+function showBoard() {
+  $('loginView').classList.add('hidden');
+  $('boardView').classList.remove('hidden');
+}
+
+// ---- 任务颜色 ----
+const TASK_PALETTE = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f43f5e', '#84cc16', '#06b6d4'];
+let taskColors = {};
+function computeTaskColors() {
+  taskColors = {};
+  tasks.forEach((t, i) => { taskColors[t.id] = t.color || TASK_PALETTE[i % TASK_PALETTE.length]; });
+}
+function orderedTasks() {
+  const out = [];
+  for (const g of groups) for (const t of tasks) if (t.groupId === g.id) out.push(t);
+  for (const t of tasks) if (!out.includes(t)) out.push(t);
+  return out;
+}
+
+// ---- 外观：工作台名称 + 主题 ----
+function applyAppearance() {
+  const name = (me.siteName || '个人工作台').trim() || '个人工作台';
+  const theme = me.theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  const tt = $('themeToggle');
+  if (tt) tt.title = theme === 'light' ? '切换到深色' : '切换到浅色';
+  try { localStorage.setItem('wb_theme', theme); localStorage.setItem('wb_name', name); } catch (e) {}
+  document.title = name;
+  const html = name.length > 3
+    ? esc(name.slice(0, -3)) + '<span class="grad">' + esc(name.slice(-3)) + '</span>'
+    : '<span class="grad">' + esc(name) + '</span>';
+  document.querySelectorAll('.site-name').forEach(el => { el.innerHTML = html; });
+}
+
+async function toggleTheme() {
+  me.theme = me.theme === 'dark' ? 'light' : 'dark';
+  applyAppearance();
+  if (me.role === 'super') {
+    try {
+      const r = await api('/api/settings/appearance', {
+        method: 'PUT',
+        body: JSON.stringify({ siteName: me.siteName || '个人工作台', theme: me.theme }),
+      });
+      me.siteName = r.siteName; me.theme = r.theme;
+      applyAppearance();
+    } catch (e) { toast(e.message, true); }
+  }
+}
+
+async function load() {
+  me = await api('/api/me');
+  applyAppearance();
+  try { assignableUsers = (await api('/api/assignable-users')).users || []; } catch (e) { assignableUsers = []; }
+  const data = await api('/api/board');
+  tasks = data.tasks;
+  groups = data.groups || [];
+  categories = data.categories || [];
+  if (filter !== 'all' && !groups.some(g => g.id === filter)) filter = 'all';
+  if (catFilter !== 'all' && catFilter !== 'none' && !categories.some(c => c.id === catFilter)) catFilter = 'all';
+  showBoard();
+  renderToolbar();
+  render();
+}
+
+function renderToolbar() {
+  const bar = $('toolbar');
+  const search = $('search');
+  bar.innerHTML = '';
+  const mk = (key, label) => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (filter === key ? ' active' : '');
+    b.textContent = label;
+    b.onclick = () => { filter = key; renderToolbar(); render(); };
+    bar.appendChild(b);
+  };
+  mk('all', '全部');
+  groups.forEach(g => mk(g.id, g.label));
+  const sel = document.createElement('select');
+  sel.id = 'catFilter';
+  sel.innerHTML = `<option value="all">全部分类</option><option value="none">未分类</option>` +
+    categories.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+  sel.value = String(catFilter);
+  sel.onchange = () => { catFilter = sel.value === 'all' || sel.value === 'none' ? sel.value : Number(sel.value); render(); };
+  bar.appendChild(sel);
+  bar.appendChild(search);
+}
+
+function catTag(t) {
+  const c = categories.find(x => x.id === t.categoryId);
+  if (!c) return '';
+  return `<span class="cat-tag" style="border-color:${c.color};color:${c.color}">${esc(c.label)}</span>`;
+}
+
+function todoDueBadge(td) {
+  // 已完成：显示完成日期（勾选当天的日期）
+  if (td.done && td.doneAt) {
+    const d = new Date(td.doneAt);
+    const pad = n => String(n).padStart(2, '0');
+    return `<span class="badge done-date">完成于 ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}</span>`;
+  }
+  // 未完成：显示截止日期状态
+  if (!td.dueDate) return '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const due = new Date(td.dueDate + 'T00:00:00');
+  const days = Math.round((due - today) / 86400000);
+  if (days < 0) return `<span class="badge overdue">${td.dueDate} 逾期${-days}天</span>`;
+  if (days === 0) return `<span class="badge overdue">今天到期</span>`;
+  if (days <= 3) return `<span class="badge soon">${td.dueDate} 还剩${days}天</span>`;
+  return `<span class="badge due">${td.dueDate}</span>`;
+}
+
+function dueBadge(t) {
+  if (!t.dueDate) return '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const due = new Date(t.dueDate + 'T00:00:00');
+  const days = Math.round((due - today) / 86400000);
+  const allDone = t.todos.length > 0 && t.todos.every(td => td.done);
+  if (allDone) return `<span class="badge due">截止 ${t.dueDate}</span>`;
+  if (days < 0) return `<span class="badge overdue">已逾期 ${-days} 天 · ${t.dueDate}</span>`;
+  if (days === 0) return `<span class="badge overdue">今天截止</span>`;
+  if (days <= 3) return `<span class="badge soon">还剩 ${days} 天 · ${t.dueDate}</span>`;
+  return `<span class="badge due">截止 ${t.dueDate}</span>`;
+}
+
+function mondayOf(d) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function fmtMD(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function fmtDate(ts) { const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function taskAllDone(t) { return t.todos.length > 0 && t.todos.every(td => td.done); }
+
+function renderWeek() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const thisMon = mondayOf(today);
+  const nextMon = new Date(thisMon); nextMon.setDate(nextMon.getDate() + 7);
+  const nextNextMon = new Date(nextMon); nextNextMon.setDate(nextNextMon.getDate() + 7);
+  const sunday = new Date(nextMon); sunday.setDate(sunday.getDate() - 1);
+
+  // 按时间汇总：任务截止 + 每条事项（待办）的截止，统一进时间线
+  const entries = [];
+  for (const t of tasks) {
+    if (t.dueDate && !taskAllDone(t)) entries.push({ label: t.title + '（整任务）', due: new Date(t.dueDate + 'T00:00:00'), dateStr: t.dueDate });
+    for (const td of t.todos) {
+      if (td.dueDate && !td.done) entries.push({ label: t.title + ' · ' + td.text, due: new Date(td.dueDate + 'T00:00:00'), dateStr: td.dueDate });
+    }
+  }
+  entries.sort((a, b) => a.due - b.due);
+  const overdue = entries.filter(x => x.due < today);
+  const thisWeek = entries.filter(x => x.due >= today && x.due < nextMon);
+  const nextWeek = entries.filter(x => x.due >= nextMon && x.due < nextNextMon);
+  const noDueTodos = tasks.flatMap(t => t.todos).filter(td => !td.done && !td.dueDate).length;
+  const noDueTasks = tasks.filter(t => !t.dueDate).length;
+  const doneThisWeekList = [];
+  for (const t of tasks) {
+    for (const td of t.todos) {
+      if (td.doneAt && td.doneAt >= thisMon.getTime()) doneThisWeekList.push({ label: t.title + ' · ' + td.text, at: td.doneAt });
+    }
+  }
+  doneThisWeekList.sort((a, b) => b.at - a.at);
+
+  const item = (x, kind) => {
+    const days = Math.round((x.due - today) / 86400000);
+    let when, cls = '';
+    if (kind === 'overdue') { when = x.dateStr + ' · 逾期' + (-days) + '天'; cls = 'bad'; }
+    else if (days === 0) { when = '今天'; cls = 'warn'; }
+    else if (days <= 3) { when = x.dateStr + ' · 还剩' + days + '天'; cls = 'warn'; }
+    else when = x.dateStr + ' · 还剩' + days + '天';
+    return `<div class="week-item"><span class="lbl" title="${esc(x.label)}">${esc(x.label)}</span><span class="when ${cls}">${when}</span></div>`;
+  };
+  const col = (title, list, kind, color) => `
+    <div class="week-col" style="border-top-color:${color}">
+      <h4 style="color:${color}">${title} <span class="n">${list.length}</span></h4>
+      ${list.length ? list.map(x => item(x, kind)).join('') : '<div class="week-empty">无</div>'}
+    </div>`;
+
+  $('weekPanel').innerHTML = `
+    <div class="week-head">
+      <h3>本周工作汇总<span class="range">${fmtMD(thisMon)} – ${fmtMD(sunday)}</span></h3>
+      <span class="done-count">本周已完成 ${doneThisWeekList.length} 条</span>
+    </div>
+    <div class="week-grid">
+      ${col('下周到期事项', nextWeek, 'next', 'var(--accent2)')}
+      ${col('本周到期事项', thisWeek, 'this', 'var(--warn)')}
+      ${col('已逾期事项', overdue, 'overdue', 'var(--bad)')}
+    </div>
+    ${doneThisWeekList.length ? `<div class="week-col" style="border-top-color:var(--ok);margin-top:12px">
+      <h4 style="color:var(--ok)">本周已完成 <span class="n">${doneThisWeekList.length}</span></h4>
+      <div class="week-done-grid">
+      ${doneThisWeekList.map(x => `<div class="week-item"><span class="lbl" title="${esc(x.label)}">${esc(x.label)}</span><span class="when">${fmtDate(x.at)}</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+    ${(noDueTodos || noDueTasks) ? `<div class="week-foot">另有 ${noDueTasks} 条任务、${noDueTodos} 条事项未设置时间（在编辑里可设置截止日期）</div>` : ''}`;
+}
+
+function render() {
+  const total = tasks.length;
+  const firstGroup = groups[0];
+  const firstCount = firstGroup ? tasks.filter(t => t.groupId === firstGroup.id).length : 0;
+  const allTodos = tasks.flatMap(t => t.todos);
+  const doneTodos = allTodos.filter(t => t.done).length;
+
+  $('updatedAt').textContent = '共 ' + total + ' 条任务 · 待办 ' + allTodos.length + ' 项（已完成 ' + doneTodos + '） · ' + me.username + '（' + roleLabel(me.role) + '）';
+  $('summary').innerHTML = [
+    [total, '任务总数'], [firstCount, firstGroup ? firstGroup.label : '—'], [allTodos.length, '待办合计'], [doneTodos, '已完成待办'],
+  ].map(([n, l]) => `<div class="stat"><div class="num">${n}</div><div class="lbl">${esc(l)}</div></div>`).join('');
+
+  renderWeek();
+
+  const counts = {};
+  groups.forEach(g => { counts[g.id] = 0; });
+  tasks.forEach(t => { if (counts[t.groupId] !== undefined) counts[t.groupId]++; });
+  const r = 48, c = 2 * Math.PI * r;
+  let offset = 0, segs = '';
+  for (const g of groups) {
+    if (!total || !counts[g.id]) continue;
+    const len = counts[g.id] / total * c;
+    segs += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${g.color}" stroke-width="16"
+      stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>`;
+    offset += len;
+  }
+  $('donut').innerHTML = segs || `<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(120,150,255,.2)" stroke-width="16"/>`;
+  $('donutLegend').innerHTML = groups.map(g =>
+    `<div><span class="dot" style="background:${g.color}"></span>${esc(g.label)} ${counts[g.id]} 条${total ? '（' + Math.round(counts[g.id] / total * 100) + '%）' : ''}</div>`).join('');
+
+  const catCounts = {};
+  categories.forEach(c => { catCounts[c.id] = 0; });
+  let noneCount = 0;
+  tasks.forEach(t => { if (t.categoryId && catCounts[t.categoryId] !== undefined) catCounts[t.categoryId]++; else noneCount++; });
+  const catSegs = categories.map(c => ({ label: c.label, color: c.color, n: catCounts[c.id] }));
+  if (noneCount) catSegs.push({ label: '未分类', color: '#5b6a8c', n: noneCount });
+  let catOffset = 0, catSvg = '';
+  for (const s of catSegs) {
+    if (!total || !s.n) continue;
+    const len = s.n / total * c;
+    catSvg += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.color}" stroke-width="16"
+      stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-catOffset}" transform="rotate(-90 60 60)"/>`;
+    catOffset += len;
+  }
+  $('catDonut').innerHTML = catSvg || `<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(120,150,255,.2)" stroke-width="16"/>`;
+  $('catLegend').innerHTML = catSegs.map(s =>
+    `<div><span class="dot" style="background:${s.color}"></span>${esc(s.label)} ${s.n} 条${total ? '（' + Math.round(s.n / total * 100) + '%）' : ''}</div>`).join('');
+
+  const maxTodos = Math.max(1, ...tasks.map(t => t.todos.length));
+  computeTaskColors();
+  $('bars').innerHTML = orderedTasks().map(t =>
+    `<div class="bar-row"><span>${esc(t.title)}</span><div class="bar-track"><div class="bar-fill" style="width:${t.todos.length / maxTodos * 100}%;background:${taskColors[t.id]}"></div></div><span>${t.todos.length}</span></div>`).join('')
+    || '<div style="color:var(--muted);font-size:13px">暂无任务</div>';
+
+  const q = $('search').value.trim();
+  const visible = tasks.filter(t =>
+    (filter === 'all' || t.groupId === filter) &&
+    (catFilter === 'all' || (catFilter === 'none' ? !t.categoryId : t.categoryId === catFilter)) &&
+    (!q || t.title.includes(q) || t.status.includes(q) || t.todos.some(td => td.text.includes(q))));
+  let html = '';
+  const flatIds = [];
+  for (const g of groups) for (const t of visible) if (t.groupId === g.id) flatIds.push(t.id);
+  for (const g of groups) {
+    const inGroup = visible.filter(t => t.groupId === g.id);
+    if (!inGroup.length) continue;
+    html += `<div class="group-title"><span class="dot" style="background:${g.color}"></span>${esc(g.label)}（${inGroup.length}）</div>`;
+    inGroup.forEach((t, idx) => {
+      const gi = flatIds.indexOf(t.id);
+      const doneN = t.todos.filter(td => td.done).length;
+      html += `<div class="task" style="border-left:4px solid ${taskColors[t.id]}">
+        <div class="task-head">
+          <div>
+            <div class="task-title">${esc(t.title)}${catTag(t)}${dueBadge(t)}${me.role !== 'user' && t.owner && t.owner !== me.username ? `<span class="task-count">负责人 ${esc(t.owner)}</span>` : ''}<span class="task-count">待办 ${t.todos.length} · 已完成 ${doneN}</span></div>
+            <div class="task-status">${esc(t.status)}</div>
+          </div>
+          <div class="task-actions">
+            <button class="small" onclick="moveTask(${t.id},'up')" ${gi === 0 ? 'disabled style="opacity:.4"' : ''}>↑</button>
+            <button class="small" onclick="moveTask(${t.id},'down')" ${gi === flatIds.length - 1 ? 'disabled style="opacity:.4"' : ''}>↓</button>
+            <button class="small" onclick="openTaskModal(${t.id})">编辑</button>
+            <button class="small danger" onclick="delTask(${t.id})">删除</button>
+          </div>
+        </div>
+        <ul class="todos">
+          ${t.todos.map((td, ti) => `<li class="${td.done ? 'done' : ''}">
+            <input type="checkbox" ${td.done ? 'checked' : ''} onchange="toggleTodo(${td.id}, this.checked)">
+            <span class="sp">${esc(td.text)}${todoDueBadge(td)}</span>
+            <button class="small" onclick="moveTodo(${td.id},'up')" ${ti === 0 ? 'disabled style="opacity:.4"' : ''}>↑</button>
+            <button class="small" onclick="moveTodo(${td.id},'down')" ${ti === t.todos.length - 1 ? 'disabled style="opacity:.4"' : ''}>↓</button>
+            <button class="small" onclick="openTodoModal(${td.id})">改</button>
+            <button class="small danger" onclick="delTodo(${td.id})">删</button>
+          </li>`).join('')}
+        </ul>
+        <div class="add-todo">
+          <input type="text" id="newTodo-${t.id}" placeholder="新增待办，回车添加" onkeydown="if(event.key==='Enter')addTodo(${t.id})">
+          <input type="date" id="newTodoDue-${t.id}" title="截止日期（可选）">
+          <button class="small" onclick="addTodo(${t.id})">添加</button>
+        </div>
+      </div>`;
+    });
+  }
+  $('groups').innerHTML = html || '<div style="color:var(--muted)">没有符合条件的任务</div>';
+}
+
+// ---- 确认弹窗 ----
+function askConfirm(title, text, cb, okText) {
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirmOk').textContent = okText || '删除';
+  confirmCallback = cb;
+  $('confirmModal').classList.add('open');
+}
+$('confirmCancel').onclick = () => { $('confirmModal').classList.remove('open'); confirmCallback = null; };
+$('confirmOk').onclick = async () => {
+  $('confirmModal').classList.remove('open');
+  if (confirmCallback) { const cb = confirmCallback; confirmCallback = null; await cb(); }
+};
+
+// ---- 任务操作 ----
+function fillGroupSelect(sel, current) {
+  sel.innerHTML = groups.map(g => `<option value="${g.id}" ${g.id === current ? 'selected' : ''}>${esc(g.label)}</option>`).join('');
+}
+function fillCategorySelect(sel, current) {
+  sel.innerHTML = `<option value="">未分类</option>` +
+    categories.map(c => `<option value="${c.id}" ${c.id === current ? 'selected' : ''}>${esc(c.label)}</option>`).join('');
+}
+function openTaskModal(id) {
+  editingTaskId = id ?? null;
+  const t = id ? tasks.find(x => x.id === id) : null;
+  $('taskModalTitle').textContent = t ? '编辑任务' : '新建任务';
+  $('fTitle').value = t ? t.title : '';
+  $('fStatus').value = t ? t.status : '';
+  fillGroupSelect($('fGroup'), t ? t.groupId : (groups[0] ? groups[0].id : null));
+  fillCategorySelect($('fCategory'), t ? t.categoryId : null);
+  $('fDue').value = t ? (t.dueDate || '') : '';
+  const showOwner = me.role !== 'user';
+  $('fOwnerWrap').style.display = showOwner ? '' : 'none';
+  if (showOwner) {
+    const cur = t ? (t.owner || me.username) : me.username;
+    $('fOwner').innerHTML = assignableUsers.map(u => `<option value="${esc(u.username)}" ${u.username === cur ? 'selected' : ''}>${esc(u.username)}（${roleLabel(u.role)}）</option>`).join('');
+  }
+  $('taskErr').textContent = '';
+  $('taskModal').classList.add('open');
+  $('fTitle').focus();
+}
+async function saveTask() {
+  const payload = { title: $('fTitle').value.trim(), status: $('fStatus').value.trim(), groupId: Number($('fGroup').value), categoryId: $('fCategory').value ? Number($('fCategory').value) : null, dueDate: $('fDue').value };
+  if (me.role !== 'user') payload.owner = $('fOwner').value;
+  if (!payload.title) { $('taskErr').textContent = '任务名称不能为空'; return; }
+  try {
+    if (editingTaskId) await api('/api/tasks/' + editingTaskId, { method: 'PUT', body: JSON.stringify(payload) });
+    else await api('/api/tasks', { method: 'POST', body: JSON.stringify(payload) });
+    $('taskModal').classList.remove('open');
+    toast('已保存');
+    await load();
+  } catch (e) { $('taskErr').textContent = e.message; }
+}
+function delTask(id) {
+  const t = tasks.find(x => x.id === id);
+  askConfirm('删除任务', '删除任务「' + (t ? t.title : '') + '」及其全部待办？此操作不可恢复。', async () => {
+    await api('/api/tasks/' + id, { method: 'DELETE' });
+    toast('已删除');
+    await load();
+  });
+}
+async function moveTask(id, dir) {
+  try {
+    await api('/api/tasks/' + id + '/move', { method: 'POST', body: JSON.stringify({ dir }) });
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+async function moveTodo(id, dir) {
+  try {
+    await api('/api/todos/' + id + '/move', { method: 'POST', body: JSON.stringify({ dir }) });
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---- 待办操作 ----
+async function addTodo(taskId) {
+  const input = $('newTodo-' + taskId);
+  const text = input.value.trim();
+  if (!text) return;
+  const dueDate = $('newTodoDue-' + taskId).value;
+  try {
+    await api('/api/tasks/' + taskId + '/todos', { method: 'POST', body: JSON.stringify({ text, dueDate }) });
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+async function toggleTodo(id, done) {
+  try {
+    await api('/api/todos/' + id + '/toggle', { method: 'POST', body: JSON.stringify({ done }) });
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+function openTodoModal(id) {
+  editingTodoId = id;
+  const td = tasks.flatMap(t => t.todos).find(x => x.id === id);
+  $('todoText').value = td ? td.text : '';
+  $('todoDue').value = td ? (td.dueDate || '') : '';
+  if (td && td.done && td.doneAt) {
+    const d = new Date(td.doneAt);
+    const pad = n => String(n).padStart(2, '0');
+    $('todoDoneDate').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    $('todoDoneWrap').style.display = '';
+  } else {
+    $('todoDoneWrap').style.display = 'none';
+  }
+  $('todoModal').classList.add('open');
+  $('todoText').focus();
+}
+async function saveTodo() {
+  const text = $('todoText').value.trim();
+  if (!text) return;
+  try {
+    await api('/api/todos/' + editingTodoId, { method: 'PUT', body: JSON.stringify({ text, dueDate: $('todoDue').value, doneDate: $('todoDoneDate').value }) });
+    $('todoModal').classList.remove('open');
+    toast('已保存');
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+function delTodo(id) {
+  askConfirm('删除待办', '删除这条待办？此操作不可恢复。', async () => {
+    await api('/api/todos/' + id, { method: 'DELETE' });
+    toast('已删除');
+    await load();
+  });
+}
+
+// ---- 设置 ----
+function showSetTab(tab) {
+  const isSuper = me && me.role === 'super';
+  document.querySelectorAll('#settingsModal .sec[data-stab]').forEach(el => {
+    const adminOnly = el.classList.contains('admin-sec');
+    el.style.display = (el.dataset.stab === tab && (!adminOnly || isSuper)) ? '' : 'none';
+  });
+  document.querySelectorAll('#setTabs button').forEach(b => b.classList.toggle('on', b.dataset.stab === tab));
+}
+async function openSettings() {
+  const isSuper = me.role === 'super';
+  document.querySelectorAll('#setTabs .admin-tab').forEach(el => { el.style.display = isSuper ? '' : 'none'; });
+  showSetTab(isSuper ? 'appearance' : 'password');
+  $('siteNameInput').value = me.siteName || '个人工作台';
+  $('themeSelect').value = me.theme === 'dark' ? 'dark' : 'light';
+  $('versionLine').textContent = '版本 v' + (me.version || '');
+  $('settingsModal').classList.add('open');
+  if (isSuper) {
+    renderTaskColorRows();
+    renderGroupRows();
+    renderCatRows();
+    await refreshBackups();
+    await refreshUsers();
+    await refreshIntegration();
+    await refreshAudit();
+  }
+}
+function renderTaskColorRows() {
+  computeTaskColors();
+  $('taskColorRows').innerHTML = orderedTasks().map(t => `
+    <div class="group-row">
+      <span style="flex:1">${esc(t.title)}</span>
+      <input type="color" value="${taskColors[t.id]}" onchange="setTaskColor(${t.id}, this.value)" style="width:44px;height:30px;padding:2px;cursor:pointer">
+      <button class="small" onclick="setTaskColor(${t.id}, '')">恢复默认</button>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:13px">暂无任务</div>';
+}
+async function setTaskColor(id, color) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  try {
+    await api('/api/tasks/' + id, {
+      method: 'PUT',
+      body: JSON.stringify({ title: t.title, status: t.status, groupId: t.groupId, categoryId: t.categoryId, dueDate: t.dueDate, color }),
+    });
+    await load();
+    renderTaskColorRows();
+    toast('颜色已保存');
+  } catch (e) { toast(e.message, true); }
+}
+async function refreshUsers() {
+  try {
+    const data = await api('/api/users');
+    window._users = data.users;
+    $('userRows').innerHTML = data.users.map(u => `
+      <div class="group-row">
+        <span style="flex:1">${esc(u.username)}</span>
+        <select style="width:auto" onchange="changeUserRole(${u.id}, this.value)">
+          <option value="user" ${u.role === 'user' ? 'selected' : ''}>普通用户</option>
+          <option value="manager" ${u.role === 'manager' ? 'selected' : ''}>管理</option>
+          <option value="super" ${u.role === 'super' ? 'selected' : ''}>超级管理员</option>
+        </select>
+        <button class="small" onclick="resetUserPwd(${u.id})">重置密码</button>
+        <button class="small danger" onclick="delUser(${u.id})">删除</button>
+      </div>`).join('');
+  } catch (e) { toast(e.message, true); }
+}
+function userName(id) {
+  const u = (window._users || []).find(x => x.id === id);
+  return u ? u.username : '#' + id;
+}
+async function changeUserRole(id, role) {
+  try {
+    await api('/api/users/' + id + '/role', { method: 'PUT', body: JSON.stringify({ role }) });
+    toast('角色已更新');
+    await refreshUsers();
+  } catch (e) { toast(e.message, true); await refreshUsers(); }
+}
+function resetUserPwd(id) {
+  const name = userName(id);
+  askConfirm('重置密码', '为用户「' + name + '」重置密码？将生成随机密码并显示一次。', async () => {
+    const pwd = Math.random().toString(36).slice(2, 12) + 'A1';
+    try {
+      await api('/api/users/' + id + '/password', { method: 'PUT', body: JSON.stringify({ password: pwd }) });
+      toast('新密码：' + pwd + '（请转告用户）');
+    } catch (e) { toast(e.message, true); }
+  }, '重置');
+}
+function delUser(id) {
+  const name = userName(id);
+  askConfirm('删除用户', '删除用户「' + name + '」？其登录状态将失效。', async () => {
+    try {
+      await api('/api/users/' + id, { method: 'DELETE' });
+      toast('已删除');
+      await refreshUsers();
+    } catch (e) { toast(e.message, true); }
+  });
+}
+async function refreshIntegration() {
+  try {
+    const d = await api('/api/settings/integration');
+    $('webhookUrl').value = d.webhookUrl || '';
+    $('apiTokenState').textContent = d.hasApiToken ? '已生成（重新生成将使旧的失效）' : '未生成';
+  } catch (e) { toast(e.message, true); }
+}
+async function refreshAudit() {
+  try {
+    const q = ($('auditQuery') ? $('auditQuery').value.trim() : '');
+    const limit = ($('auditLimit') ? $('auditLimit').value : '50');
+    const params = new URLSearchParams({ limit });
+    if (q) params.set('q', q);
+    const d = await api('/api/audit?' + params.toString());
+    $('auditList').innerHTML = d.items.length ? d.items.map(a =>
+      `<div style="padding:4px 0;border-bottom:1px dashed var(--line)">${new Date(a.ts).toLocaleString('zh-CN', { hour12: false })} · ${esc(a.username)} · ${esc(a.action)}${a.detail ? ' · ' + esc(a.detail) : ''}</div>`).join('')
+      : '暂无记录';
+  } catch (e) { toast(e.message, true); }
+}
+function renderGroupRows() {
+  $('groupRows').innerHTML = groups.map(g => `
+    <div class="group-row">
+      <input type="color" id="gc-${g.id}" value="${g.color}">
+      <input type="text" id="gl-${g.id}" value="${esc(g.label)}">
+      <button class="small" onclick="saveGroup(${g.id})">保存</button>
+      <button class="small danger" onclick="delGroup(${g.id})">删除</button>
+    </div>`).join('');
+}
+async function saveGroup(id) {
+  try {
+    await api('/api/groups/' + id, { method: 'PUT', body: JSON.stringify({ label: $('gl-' + id).value, color: $('gc-' + id).value }) });
+    toast('分组已保存');
+    await load();
+    renderGroupRows();
+  } catch (e) { toast(e.message, true); }
+}
+function delGroup(id) {
+  const g = groups.find(x => x.id === id);
+  const n = tasks.filter(t => t.groupId === id).length;
+  askConfirm('删除分组', '删除分组「' + (g ? g.label : '') + '」？' + (n ? '该组 ' + n + ' 条任务将移到第一个分组。' : ''), async () => {
+    try {
+      const r = await api('/api/groups/' + id, { method: 'DELETE' });
+      toast(n ? '已删除，任务已移到「' + r.movedTo + '」' : '已删除');
+      await load();
+      renderGroupRows();
+    } catch (e) { toast(e.message, true); }
+  });
+}
+function renderCatRows() {
+  $('catRows').innerHTML = categories.map(c => `
+    <div class="group-row">
+      <input type="color" id="cc-${c.id}" value="${c.color}">
+      <input type="text" id="cl-${c.id}" value="${esc(c.label)}">
+      <button class="small" onclick="saveCat(${c.id})">保存</button>
+      <button class="small danger" onclick="delCat(${c.id})">删除</button>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:12px">暂无分类</div>';
+}
+async function saveCat(id) {
+  try {
+    await api('/api/categories/' + id, { method: 'PUT', body: JSON.stringify({ label: $('cl-' + id).value, color: $('cc-' + id).value }) });
+    toast('分类已保存');
+    await load();
+    renderCatRows();
+  } catch (e) { toast(e.message, true); }
+}
+function delCat(id) {
+  const c = categories.find(x => x.id === id);
+  const n = tasks.filter(t => t.categoryId === id).length;
+  askConfirm('删除分类', '删除分类「' + (c ? c.label : '') + '」？' + (n ? '该分类 ' + n + ' 条任务将变为未分类。' : ''), async () => {
+    try {
+      await api('/api/categories/' + id, { method: 'DELETE' });
+      toast('已删除');
+      await load();
+      renderCatRows();
+    } catch (e) { toast(e.message, true); }
+  });
+}
+async function refreshBackups() {
+  try {
+    const data = await api('/api/backups');
+    window._backups = data.backups;
+    $('backupList').innerHTML = data.backups.length
+      ? data.backups.map((b, i) => `<div class="backup-item"><span>${esc(b.name)}（${Math.max(1, Math.round(b.size / 1024))} KB）</span><span><button class="small" onclick="downloadBackup(${i})">下载</button> <button class="small" onclick="restoreBackup(${i})">恢复</button></span></div>`).join('')
+      : '<div style="color:var(--muted);font-size:12px">暂无备份</div>';
+  } catch (e) { toast(e.message, true); }
+}
+async function downloadBackup(i) {
+  const b = (window._backups || [])[i];
+  if (!b) return;
+  const name = b.name;
+  const r = await fetch('/api/backups/' + encodeURIComponent(name));
+  if (!r.ok) { toast('下载失败', true); return; }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function restoreBackup(i) {
+  const b = (window._backups || [])[i];
+  if (!b) return;
+  const name = b.name;
+  askConfirm('恢复备份', '用备份「' + name + '」覆盖当前任务数据？恢复前会自动再备份一份当前数据。', async () => {
+    try {
+      await api('/api/backups/' + encodeURIComponent(name) + '/restore', { method: 'POST' });
+      toast('已恢复');
+      await load();
+      await refreshBackups();
+    } catch (e) { toast(e.message, true); }
+  }, '恢复');
+}
+
+// ---- 登录验证码 ----
+let captchaId = '';
+async function loadCaptcha() {
+  try {
+    const r = await fetch('/api/captcha');
+    const d = await r.json();
+    if (!d.enabled) { $('captchaRow').style.display = 'none'; captchaId = ''; return; }
+    captchaId = d.id;
+    $('captchaImg').innerHTML = d.svg;
+    $('captchaInput').value = '';
+  } catch (e) { /* 验证码加载失败时登录会提示 */ }
+}
+$('captchaImg').onclick = loadCaptcha;
+
+// ---- 事件绑定 ----
+$('loginBtn').onclick = async () => {
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('uname').value.trim(), password: $('pwd').value, captchaId, captcha: $('captchaInput').value.trim() }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { $('loginErr').textContent = data.error || '登录失败'; loadCaptcha(); return; }
+    await load();
+  } catch (e) { $('loginErr').textContent = '登录失败'; loadCaptcha(); }
+};
+$('pwd').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('captchaInput').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('logoutBtn').onclick = async () => { await fetch('/api/logout', { method: 'POST' }); showLogin(); };
+$('newTaskBtn').onclick = () => openTaskModal(null);
+$('taskCancel').onclick = () => $('taskModal').classList.remove('open');
+$('taskSave').onclick = saveTask;
+$('todoCancel').onclick = () => $('todoModal').classList.remove('open');
+$('todoSave').onclick = saveTodo;
+$('todoText').onkeydown = e => { if (e.key === 'Enter') saveTodo(); };
+$('settingsBtn').onclick = openSettings;
+document.querySelectorAll('#setTabs button').forEach(b => { b.onclick = () => showSetTab(b.dataset.stab); });
+$('settingsCloseTop').onclick = () => $('settingsModal').classList.remove('open');
+$('pwdSave').onclick = async () => {
+  try {
+    await api('/api/change-password', { method: 'POST', body: JSON.stringify({ oldPassword: $('oldPwd').value, newPassword: $('newPwd').value }) });
+    $('oldPwd').value = ''; $('newPwd').value = '';
+    toast('密码已修改，其他设备已退出登录');
+  } catch (e) { toast(e.message, true); }
+};
+$('groupAdd').onclick = async () => {
+  const label = $('newGroupLabel').value.trim();
+  if (!label) { toast('先输入分组名', true); return; }
+  try {
+    await api('/api/groups', { method: 'POST', body: JSON.stringify({ label }) });
+    $('newGroupLabel').value = '';
+    toast('分组已新增');
+    await load();
+    renderGroupRows();
+  } catch (e) { toast(e.message, true); }
+};
+$('catAdd').onclick = async () => {
+  const label = $('newCatLabel').value.trim();
+  if (!label) { toast('先输入分类名', true); return; }
+  try {
+    await api('/api/categories', { method: 'POST', body: JSON.stringify({ label }) });
+    $('newCatLabel').value = '';
+    toast('分类已新增');
+    await load();
+    renderCatRows();
+  } catch (e) { toast(e.message, true); }
+};
+$('backupNow').onclick = async () => {
+  try {
+    const r = await api('/api/backup', { method: 'POST' });
+    toast('备份完成：' + r.name);
+    await refreshBackups();
+  } catch (e) { toast(e.message, true); }
+};
+$('exportCsv').onclick = async () => {
+  const r = await fetch('/api/export.csv');
+  if (!r.ok) { toast('导出失败', true); return; }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workbench.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('exportJson').onclick = async () => {
+  const r = await fetch('/api/export.json');
+  if (!r.ok) { toast('导出失败', true); return; }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workbench-export.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('importJsonBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async () => {
+  const f = $('importFile').files[0];
+  if (!f) return;
+  askConfirm('导入 JSON', '导入将覆盖当前全部任务数据（导入前会自动备份）。确定？', async () => {
+    try {
+      const data = JSON.parse(await f.text());
+      const r = await api('/api/import.json', { method: 'POST', body: JSON.stringify(data) });
+      toast('导入完成：' + r.tasks + ' 条任务');
+      await load();
+      await refreshBackups();
+    } catch (e) { toast('导入失败：' + e.message, true); }
+    $('importFile').value = '';
+  }, '导入');
+};
+$('userAdd').onclick = async () => {
+  try {
+    await api('/api/users', { method: 'POST', body: JSON.stringify({
+      username: $('newUsername').value.trim(), password: $('newUserPwd').value, role: $('newUserRole').value }) });
+    $('newUsername').value = ''; $('newUserPwd').value = '';
+    toast('用户已新增');
+    await refreshUsers();
+  } catch (e) { toast(e.message, true); }
+};
+$('webhookSave').onclick = async () => {
+  try {
+    await api('/api/settings/integration', { method: 'PUT', body: JSON.stringify({ webhookUrl: $('webhookUrl').value }) });
+    toast('webhook 地址已保存');
+  } catch (e) { toast(e.message, true); }
+};
+$('remindTest').onclick = async () => {
+  try { await api('/api/remind/test', { method: 'POST' }); toast('测试消息已发送'); }
+  catch (e) { toast(e.message, true); }
+};
+$('remindCheck').onclick = async () => {
+  try {
+    const r = await api('/api/remind/check', { method: 'POST' });
+    toast(r.sent ? '提醒已发送（' + r.count + ' 条）' : '无到期任务，未发送');
+  } catch (e) { toast(e.message, true); }
+};
+$('apiTokenGen').onclick = async () => {
+  try {
+    const r = await api('/api/settings/api-token', { method: 'POST' });
+    $('apiTokenOut').textContent = 'Token：' + r.token + '（只显示这一次，请妥善保存）';
+    await refreshIntegration();
+  } catch (e) { toast(e.message, true); }
+};
+$('search').oninput = render;
+$('themeToggle').onclick = toggleTheme;
+$('auditSearch').onclick = refreshAudit;
+$('auditQuery').onkeydown = e => { if (e.key === 'Enter') refreshAudit(); };
+$('auditLimit').onchange = refreshAudit;
+
+$('appearanceSave').onclick = async () => {
+  try {
+    const r = await api('/api/settings/appearance', {
+      method: 'PUT',
+      body: JSON.stringify({ siteName: $('siteNameInput').value, theme: $('themeSelect').value }),
+    });
+    me.siteName = r.siteName; me.theme = r.theme;
+    applyAppearance();
+    toast('外观已保存');
+  } catch (e) { toast(e.message, true); }
+};
+
+applyAppearance();
+load().catch(() => showLogin());
+</script>
+</body>
+</html>

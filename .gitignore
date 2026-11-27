@@ -1,0 +1,7 @@
+.env
+data/*.db
+data/backups/
+node_modules/
+*.tar.gz
+*.log
+.DS_Store
