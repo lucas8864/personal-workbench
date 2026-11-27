@@ -22,7 +22,7 @@
 需要 Docker + Docker Compose。
 
 ```bash
-git clone <仓库地址>
+git clone https://github.com/lucas8864/personal-workbench.git
 cd personal-workbench
 bash install.sh        # 首次运行会提示设置管理员初始密码（至少 8 位）
 ```
